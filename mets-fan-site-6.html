@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Amazin' Mets — Your Home for Mets Baseball</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;900&family=Barlow:wght@400;500;600&display=swap');
+:root{
+  --blue:#002D72;--orange:#FF5910;--white:#FFFFFF;--light-blue:#0067B9;
+  --dark:#0A0F1E;--card-bg:#0D1529;--border:rgba(255,89,16,0.18);
+  --border-subtle:rgba(255,255,255,0.07);--text-muted:#8A96B0;
+  --win:#2ECC71;--loss:#E74C3C;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Barlow',sans-serif;background:var(--dark);color:var(--white);min-height:100vh;}
+
+/* NAV */
+nav{background:var(--blue);padding:0 2rem;display:flex;align-items:center;justify-content:space-between;height:64px;position:sticky;top:0;z-index:200;border-bottom:3px solid var(--orange);box-shadow:0 4px 24px rgba(0,0,0,.6);}
+.nav-logo{display:flex;align-items:center;gap:12px;text-decoration:none;}
+.logo-badge{width:42px;height:42px;background:var(--orange);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:1.1rem;color:#fff;flex-shrink:0;}
+.nav-logo span{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:1.4rem;letter-spacing:1px;text-transform:uppercase;color:white;}
+.nav-links{display:flex;list-style:none;}
+.nav-links a{display:block;padding:0 1.1rem;height:64px;line-height:64px;color:rgba(255,255,255,.75);text-decoration:none;font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:.95rem;letter-spacing:1px;text-transform:uppercase;transition:all .2s;border-bottom:3px solid transparent;margin-bottom:-3px;}
+.nav-links a:hover,.nav-links a.active{color:var(--orange);border-bottom-color:var(--orange);background:rgba(255,89,16,.07);}
+
+/* PAGES */
+.page{display:none;}.page.active{display:block;}
+
+/* SCORES BAR */
+.scores-bar{background:rgba(0,20,60,0.95);border-bottom:1px solid rgba(255,255,255,.08);padding:.55rem 2rem;display:flex;gap:1.8rem;overflow-x:auto;scrollbar-width:none;align-items:center;}
+.scores-bar::-webkit-scrollbar{display:none;}
+.scores-label{font-family:'Barlow Condensed',sans-serif;font-size:.72rem;letter-spacing:2px;text-transform:uppercase;color:var(--orange);white-space:nowrap;font-weight:700;flex-shrink:0;}
+.score-chip{display:flex;align-items:center;gap:.45rem;white-space:nowrap;font-family:'Barlow Condensed',sans-serif;font-size:.88rem;font-weight:600;}
+.score-chip .opp{color:rgba(255,255,255,.7);}
+.score-chip .badge{padding:2px 8px;border-radius:4px;font-size:.78rem;font-weight:700;}
+.badge.win{background:rgba(46,204,113,.18);color:var(--win);}
+.badge.loss{background:rgba(231,76,60,.18);color:var(--loss);}
+.badge.soon{background:rgba(255,89,16,.15);color:var(--orange);}
+.badge.live{background:rgba(231,76,60,.3);color:#ff6b6b;animation:livepulse 1.5s infinite;}
+@keyframes livepulse{0%,100%{opacity:1;}50%{opacity:.6;}}
+
+/* HERO */
+.hero{background:linear-gradient(135deg,var(--blue) 0%,#001847 55%,#0A0F1E 100%);padding:5rem 2rem 4rem;text-align:center;position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;top:-50%;left:-20%;width:60%;height:200%;background:radial-gradient(ellipse,rgba(255,89,16,.1) 0%,transparent 70%);pointer-events:none;}
+.hero-eyebrow{font-family:'Barlow Condensed',sans-serif;font-size:.82rem;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:var(--orange);margin-bottom:1rem;}
+.hero h1{font-family:'Barlow Condensed',sans-serif;font-size:clamp(3rem,8vw,6rem);font-weight:900;line-height:.9;text-transform:uppercase;letter-spacing:-1px;margin-bottom:1.5rem;position:relative;z-index:1;}
+.hero h1 span{color:var(--orange);}
+.hero-sub{font-size:1rem;color:rgba(255,255,255,.6);max-width:480px;margin:0 auto 2.5rem;line-height:1.6;position:relative;z-index:1;}
+.hero-record{display:inline-flex;align-items:center;gap:2rem;background:rgba(255,255,255,.05);border:1px solid rgba(255,89,16,.28);border-radius:12px;padding:1.2rem 2.5rem;position:relative;z-index:1;}
+.hero-stat{text-align:center;}
+.hero-stat .num{font-family:'Barlow Condensed',sans-serif;font-size:2.2rem;font-weight:900;line-height:1;color:var(--orange);}
+.hero-stat .lbl{font-size:.7rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-muted);margin-top:3px;}
+.hero-divider{width:1px;height:40px;background:rgba(255,89,16,.28);}
+
+/* LAYOUT */
+.container{max-width:1240px;margin:0 auto;padding:0 2rem;}
+.section-header{display:flex;align-items:baseline;gap:1rem;margin-bottom:2rem;border-bottom:1px solid var(--border);padding-bottom:1rem;}
+.section-title{font-family:'Barlow Condensed',sans-serif;font-size:2rem;font-weight:900;text-transform:uppercase;letter-spacing:1px;}
+.section-title span{color:var(--orange);}
+.see-all{margin-left:auto;font-family:'Barlow Condensed',sans-serif;font-size:.82rem;letter-spacing:1px;text-transform:uppercase;color:var(--orange);cursor:pointer;text-decoration:none;font-weight:600;}
+.section-block{padding:3.5rem 0;}
+
+/* PLAYER CARDS */
+.players-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:1rem;}
+.player-card{background:var(--card-bg);border:1px solid var(--border);border-radius:10px;overflow:hidden;transition:transform .18s,border-color .18s;cursor:pointer;}
+.player-card:hover{transform:translateY(-3px);border-color:var(--orange);}
+.player-img-wrap{width:100%;aspect-ratio:1/1;background:linear-gradient(160deg,#002366 0%,#001033 100%);overflow:hidden;position:relative;display:flex;align-items:flex-end;justify-content:center;}
+.player-img-wrap img{width:100%;height:100%;object-fit:cover;object-position:top center;}
+.pos-badge{position:absolute;top:8px;right:8px;background:var(--orange);color:white;font-family:'Barlow Condensed',sans-serif;font-size:.68rem;font-weight:700;letter-spacing:1px;padding:2px 7px;border-radius:4px;text-transform:uppercase;}
+.player-info{padding:.8rem 1rem;}
+.player-num{font-family:'Barlow Condensed',sans-serif;font-size:.72rem;color:var(--orange);font-weight:700;letter-spacing:1px;}
+.player-name{font-family:'Barlow Condensed',sans-serif;font-size:1rem;font-weight:700;text-transform:uppercase;letter-spacing:.4px;line-height:1.1;margin:.15rem 0 .5rem;}
+.player-stats-row{display:flex;gap:.8rem;}
+.pstat .v{font-family:'Barlow Condensed',sans-serif;font-size:.9rem;font-weight:700;}
+.pstat .k{font-size:.6rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.8px;}
+
+/* ARTICLES */
+.articles-grid{display:grid;grid-template-columns:2fr 1fr;gap:1.25rem;}
+@media(max-width:768px){.articles-grid{grid-template-columns:1fr;}}
+.article-card{background:var(--card-bg);border:1px solid var(--border);border-radius:10px;overflow:hidden;cursor:pointer;transition:border-color .18s;}
+.article-card:hover{border-color:var(--orange);}
+.article-thumb{width:100%;aspect-ratio:16/9;background:linear-gradient(135deg,var(--blue),#001033);overflow:hidden;}
+.article-card.featured .article-thumb{aspect-ratio:16/7;}
+.article-thumb img{width:100%;height:100%;object-fit:cover;}
+.article-body{padding:1.1rem 1.3rem 1.3rem;}
+.article-tag{font-family:'Barlow Condensed',sans-serif;font-size:.7rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--orange);display:block;margin-bottom:.4rem;}
+.article-title{font-family:'Barlow Condensed',sans-serif;font-size:1.2rem;font-weight:700;line-height:1.2;margin-bottom:.45rem;}
+.article-card.featured .article-title{font-size:1.5rem;}
+.article-excerpt{font-size:.83rem;color:var(--text-muted);line-height:1.55;margin-bottom:.6rem;}
+.article-meta{font-size:.72rem;color:var(--text-muted);}
+.articles-side{display:flex;flex-direction:column;gap:1rem;}
+
+/* ─── STATS PAGE ─────────────────────────────────────────────── */
+.stats-page-wrap{background:var(--dark);min-height:80vh;}
+
+/* Top sub-nav (Hitting / Pitching / Fielding style) */
+.stats-subnav{background:var(--card-bg);border-bottom:1px solid var(--border-subtle);position:sticky;top:67px;z-index:100;}
+.stats-subnav-inner{max-width:1240px;margin:0 auto;padding:0 2rem;display:flex;align-items:center;gap:0;}
+.snav-tab{font-family:'Barlow Condensed',sans-serif;font-size:.92rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:.9rem 1.6rem;cursor:pointer;color:var(--text-muted);border-bottom:3px solid transparent;transition:all .18s;white-space:nowrap;}
+.snav-tab:hover{color:var(--white);}
+.snav-tab.active{color:var(--white);border-bottom-color:var(--orange);}
+.snav-right{margin-left:auto;display:flex;align-items:center;gap:.75rem;}
+.stat-type-toggle{display:flex;background:rgba(255,255,255,.05);border:1px solid var(--border-subtle);border-radius:6px;overflow:hidden;}
+.stt-btn{font-family:'Barlow Condensed',sans-serif;font-size:.78rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:.35rem .9rem;cursor:pointer;color:var(--text-muted);transition:all .15s;border:none;background:none;}
+.stt-btn.active{background:var(--orange);color:white;}
+
+/* Stats content area */
+.stats-content-area{max-width:1240px;margin:0 auto;padding:2rem;}
+
+/* Team stat tiles */
+.team-tiles{display:flex;gap:1px;background:var(--border-subtle);border:1px solid var(--border-subtle);border-radius:10px;overflow:hidden;margin-bottom:2rem;}
+.team-tile{flex:1;background:var(--card-bg);padding:1.1rem 1rem;text-align:center;}
+.team-tile .tv{font-family:'Barlow Condensed',sans-serif;font-size:1.6rem;font-weight:900;color:var(--orange);line-height:1;}
+.team-tile .tk{font-size:.68rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;margin-top:4px;}
+.team-tile .tr{font-size:.7rem;color:var(--text-muted);margin-top:2px;}/* rank */
+
+/* Filter bar above table */
+.stat-filter-bar{display:flex;align-items:center;gap:.75rem;margin-bottom:1rem;padding-bottom:1rem;border-bottom:1px solid var(--border-subtle);}
+.stat-filter-bar .sfb-label{font-family:'Barlow Condensed',sans-serif;font-size:.75rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text-muted);}
+.qual-toggle{display:flex;align-items:center;gap:.5rem;margin-left:auto;font-size:.78rem;color:var(--text-muted);cursor:pointer;user-select:none;}
+.qual-toggle input{accent-color:var(--orange);}
+.last-updated-badge{font-size:.7rem;color:var(--text-muted);background:rgba(255,255,255,.04);padding:3px 9px;border-radius:4px;border:1px solid var(--border-subtle);}
+
+/* The actual table */
+.mlb-stat-table-wrap{overflow-x:auto;border:1px solid var(--border-subtle);border-radius:10px;}
+.mlb-stat-table{width:100%;border-collapse:collapse;font-size:.84rem;}
+.mlb-stat-table thead{background:rgba(0,20,60,.6);position:sticky;top:0;}
+.mlb-stat-table thead tr{border-bottom:2px solid var(--border);}
+.mlb-stat-table th{
+  font-family:'Barlow Condensed',sans-serif;font-size:.7rem;font-weight:700;
+  letter-spacing:1.2px;text-transform:uppercase;color:var(--text-muted);
+  padding:.65rem .75rem;text-align:right;cursor:pointer;user-select:none;
+  white-space:nowrap;background:rgba(0,20,60,.55);
+}
+.mlb-stat-table th:first-child{text-align:left;position:sticky;left:0;background:rgba(0,20,60,.9);z-index:2;min-width:180px;}
+.mlb-stat-table th:hover{color:var(--white);}
+.mlb-stat-table th.sorted{color:var(--orange);}
+.mlb-stat-table th .sort-arrow{margin-left:3px;opacity:.7;}
+.mlb-stat-table tbody tr{border-bottom:1px solid var(--border-subtle);}
+.mlb-stat-table tbody tr:last-child{border-bottom:none;}
+.mlb-stat-table tbody tr:hover td{background:rgba(255,89,16,.06);}
+.mlb-stat-table td{padding:.7rem .75rem;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;}
+.mlb-stat-table td:first-child{text-align:left;position:sticky;left:0;background:var(--card-bg);z-index:1;}
+.mlb-stat-table tbody tr:hover td:first-child{background:#0f1d3a;}
+.mlb-stat-table .stat-highlight{color:var(--orange);font-weight:700;}
+.mlb-stat-table .war-pos{color:var(--win);font-weight:600;}
+.mlb-stat-table .war-neg{color:var(--loss);}
+.player-name-cell{display:flex;align-items:center;gap:.65rem;}
+.pnc-avatar{width:34px;height:34px;border-radius:50%;background:var(--blue);overflow:hidden;flex-shrink:0;border:2px solid rgba(255,89,16,.25);}
+.pnc-avatar img{width:100%;height:100%;object-fit:cover;object-position:top;}
+.pnc-info .pnc-name{font-weight:600;color:var(--white);font-size:.86rem;}
+.pnc-info .pnc-pos{font-size:.68rem;color:var(--text-muted);}
+.no-data{text-align:center;padding:3rem;color:var(--text-muted);font-size:.9rem;}
+.loading-row{text-align:center;padding:2.5rem;color:var(--text-muted);}
+.dot-spin{display:inline-flex;gap:4px;margin-right:6px;vertical-align:middle;}
+.dot-spin span{width:6px;height:6px;background:var(--orange);border-radius:50%;animation:dspin 1.2s infinite;}
+.dot-spin span:nth-child(2){animation-delay:.2s;}
+.dot-spin span:nth-child(3){animation-delay:.4s;}
+@keyframes dspin{0%,80%,100%{opacity:.2;}40%{opacity:1;}}
+
+/* ROSTER PAGE */
+.pos-group-header{font-family:'Barlow Condensed',sans-serif;font-size:.82rem;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--orange);padding:.6rem 0;border-bottom:1px solid var(--border);margin:2rem 0 1rem;}
+
+/* SCHEDULE */
+.schedule-list{display:flex;flex-direction:column;gap:.6rem;}
+.game-row{display:flex;align-items:center;gap:.9rem;background:var(--card-bg);border:1px solid var(--border-subtle);border-radius:8px;padding:.9rem 1.25rem;transition:border-color .18s;}
+.game-row:hover,.game-row.tonight{border-color:rgba(255,89,16,.45);}
+.game-date-col{font-family:'Barlow Condensed',sans-serif;font-size:.78rem;font-weight:700;text-transform:uppercase;color:var(--text-muted);width:80px;flex-shrink:0;}
+.game-row.tonight .game-date-col{color:var(--orange);}
+.game-matchup{flex:1;font-family:'Barlow Condensed',sans-serif;font-size:1rem;font-weight:700;}
+.game-note{font-size:.75rem;color:var(--text-muted);font-family:'Barlow',sans-serif;font-weight:400;}
+.game-score-col{font-family:'Barlow Condensed',sans-serif;font-size:1rem;font-weight:900;min-width:56px;text-align:right;}
+.game-score-col.win{color:var(--win);}
+.game-score-col.loss{color:var(--loss);}
+.game-score-col.time{color:var(--text-muted);font-size:.85rem;font-weight:600;}
+.game-result-pill{padding:3px 10px;border-radius:4px;font-family:'Barlow Condensed',sans-serif;font-size:.78rem;font-weight:700;letter-spacing:.8px;flex-shrink:0;width:46px;text-align:center;}
+.game-result-pill.win{background:rgba(46,204,113,.13);color:var(--win);}
+.game-result-pill.loss{background:rgba(231,76,60,.13);color:var(--loss);}
+.game-result-pill.tbd{background:rgba(255,89,16,.1);color:var(--orange);}
+
+/* STANDINGS TABLE */
+.standings-wrap{overflow-x:auto;border:1px solid var(--border-subtle);border-radius:10px;margin-top:1.5rem;}
+.standings-tbl{width:100%;border-collapse:collapse;font-size:.88rem;}
+.standings-tbl th{font-family:'Barlow Condensed',sans-serif;font-size:.68rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-muted);padding:.6rem 1rem;text-align:right;border-bottom:2px solid var(--border);background:rgba(0,20,60,.4);}
+.standings-tbl th:first-child{text-align:left;}
+.standings-tbl td{padding:.75rem 1rem;text-align:right;border-bottom:1px solid var(--border-subtle);font-variant-numeric:tabular-nums;}
+.standings-tbl td:first-child{text-align:left;font-weight:600;}
+.standings-tbl tr:last-child td{border-bottom:none;}
+.standings-tbl .mets-row td{background:rgba(255,89,16,.07);color:var(--orange);font-weight:700;}
+.standings-tbl tr:hover td{background:rgba(255,255,255,.02);}
+.standings-tbl .mets-row:hover td{background:rgba(255,89,16,.11);}
+
+/* ANALYSIS */
+.analysis-box{background:linear-gradient(135deg,rgba(0,45,114,.35),rgba(13,21,41,.95));border:1px solid rgba(0,103,185,.3);border-left:4px solid var(--orange);border-radius:10px;padding:1.75rem 2rem;margin-bottom:2rem;}
+.analysis-head{display:flex;align-items:center;gap:.75rem;margin-bottom:1rem;}
+.ai-badge{background:var(--orange);color:white;font-family:'Barlow Condensed',sans-serif;font-size:.68rem;font-weight:700;letter-spacing:1.5px;padding:3px 9px;border-radius:4px;text-transform:uppercase;}
+.analysis-head-title{font-family:'Barlow Condensed',sans-serif;font-size:1rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;}
+#analysis-content{font-size:.88rem;line-height:1.75;color:rgba(255,255,255,.8);}
+#analysis-content p{margin-bottom:.8rem;}
+.article-long{display:flex;align-items:stretch;background:var(--card-bg);border:1px solid var(--border-subtle);border-radius:10px;overflow:hidden;cursor:pointer;transition:border-color .18s;margin-bottom:1rem;}
+.article-long:hover{border-color:var(--orange);}
+.article-long .accent-bar{width:4px;flex-shrink:0;}
+.article-long .article-body{padding:1.25rem 1.5rem;flex:1;}
+
+footer{background:var(--blue);border-top:3px solid var(--orange);padding:1.75rem 2rem;text-align:center;font-size:.78rem;color:rgba(255,255,255,.38);letter-spacing:.4px;}
+footer strong{color:var(--orange);}
+
+/* MISC UTILS */
+.loading-msg{text-align:center;padding:3rem;color:var(--text-muted);font-size:.9rem;}
+.error-msg{text-align:center;padding:2rem;color:var(--loss);font-size:.85rem;}
+@media(max-width:640px){
+  nav{padding:0 1rem;}.nav-links a{padding:0 .55rem;font-size:.78rem;}
+  .hero{padding:3rem 1rem 2.5rem;}.hero-record{flex-wrap:wrap;gap:1rem;padding:1rem 1.5rem;}
+  .players-grid{grid-template-columns:repeat(2,1fr);}
+  .team-tiles{flex-wrap:wrap;}.team-tile{min-width:calc(33% - 1px);}
+  .stats-content-area{padding:1rem;}
+  .container{padding:0 1rem;}
+  .section-block{padding:2rem 0;}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#" onclick="showPage('home',document.querySelector('.nav-links a'));return false;">
+    <div class="logo-badge">NYM</div>
+    <span>Amazin' Mets</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#" class="active" onclick="showPage('home',this);return false;">Home</a></li>
+    <li><a href="#" onclick="showPage('roster',this);return false;">Roster</a></li>
+    <li><a href="#" onclick="showPage('stats',this);return false;">Stats</a></li>
+    <li><a href="#" onclick="showPage('schedule',this);return false;">Schedule</a></li>
+    <li><a href="#" onclick="showPage('analysis',this);return false;">Analysis</a></li>
+  </ul>
+</nav>
+
+<!-- SCORES BAR -->
+<div class="scores-bar" id="scores-bar">
+  <span class="scores-label">Loading...</span>
+</div>
+
+<!-- ══════════════ HOME ══════════════ -->
+<div id="page-home" class="page active">
+  <div class="hero">
+    <p class="hero-eyebrow">2026 Season · NL East</p>
+    <h1>Let's Go<br><span>Mets!</span></h1>
+    <p class="hero-sub">Stats pulled live from the MLB API — updated after every game.</p>
+    <div class="hero-record">
+      <div class="hero-stat"><div class="num" id="h-w">—</div><div class="lbl">Wins</div></div>
+      <div class="hero-divider"></div>
+      <div class="hero-stat"><div class="num" id="h-l">—</div><div class="lbl">Losses</div></div>
+      <div class="hero-divider"></div>
+      <div class="hero-stat"><div class="num" id="h-rank">—</div><div class="lbl">NL East</div></div>
+      <div class="hero-divider"></div>
+      <div class="hero-stat"><div class="num" id="h-gb">—</div><div class="lbl">GB</div></div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="section-block">
+      <div class="section-header">
+        <h2 class="section-title">Key <span>Players</span></h2>
+        <a class="see-all" onclick="showPage('roster',document.querySelectorAll('.nav-links a')[1]);return false;">Full Roster →</a>
+      </div>
+      <div class="players-grid" id="home-players">
+        <div class="loading-msg"><span class="dot-spin"><span></span><span></span><span></span></span> Loading roster...</div>
+      </div>
+    </div>
+
+    <div class="section-block" style="padding-top:0">
+      <div class="section-header">
+        <h2 class="section-title">Latest <span>Analysis</span></h2>
+        <a class="see-all" onclick="showPage('analysis',document.querySelectorAll('.nav-links a')[4]);return false;">All Articles →</a>
+      </div>
+      <div class="articles-grid">
+        <div class="article-card featured">
+          <div class="article-thumb" style="background:linear-gradient(135deg,#002D72,#001033);display:flex;align-items:flex-end;justify-content:center;overflow:hidden;">
+            <img src="https://img.mlbstatic.com/mlb-photos/image/upload/d_people:generic:headshot:silo:current.png/r_max/w_426,q_auto:best/v1/people/665742/headshot/silo/current" alt="Soto" style="height:100%;width:auto;opacity:.9;">
+          </div>
+          <div class="article-body">
+            <span class="article-tag">📊 Season Outlook</span>
+            <div class="article-title">Can Soto & the Mets Climb Out of the NL East Cellar?</div>
+            <p class="article-excerpt">Buried at the bottom of the NL East and having just fired Carlos Mendoza, the Mets are in full soul-search mode. Juan Soto is doing his part — a .304 AVG and .418 OBP in his most recent stint — but injuries to Lindor, Robert, and others have wrecked the lineup.</p>
+            <div class="article-meta">Amazin' Analysis · June 30, 2026</div>
+          </div>
+        </div>
+        <div class="articles-side">
+          <div class="article-card compact"><div class="article-body"><span class="article-tag">🔄 Roster Move</span><div class="article-title">Freddy Peralta Trade: Six Months Later</div><p class="article-excerpt">Sending Jett Williams to Milwaukee for Peralta and Myers. Did the rotation math work?</p><div class="article-meta">June 25, 2026</div></div></div>
+          <div class="article-card compact"><div class="article-body"><span class="article-tag">⚾ Prospects</span><div class="article-title">Benge & Ewing: The Future Is Now</div><p class="article-excerpt">Two young outfielders making cases to be cornerstones in Flushing for years to come.</p><div class="article-meta">June 10, 2026</div></div></div>
+          <div class="article-card compact"><div class="article-body"><span class="article-tag">📉 Deep Dive</span><div class="article-title">The 12-Game Streak That Buried the Season</div><p class="article-excerpt">How a catastrophic April collapse put the Mets in a hole they can't climb out of.</p><div class="article-meta">May 3, 2026</div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ ROSTER ══════════════ -->
+<div id="page-roster" class="page">
+  <div class="container">
+    <div class="section-block">
+      <div class="section-header">
+        <h2 class="section-title">2026 <span>Active Roster</span></h2>
+        <span id="roster-updated" style="color:var(--text-muted);font-size:.78rem;margin-left:auto;"></span>
+      </div>
+      <div id="roster-content"><div class="loading-msg"><span class="dot-spin"><span></span><span></span><span></span></span> Loading roster...</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ STATS ══════════════ -->
+<div id="page-stats" class="page stats-page-wrap">
+
+  <!-- MLB-style sub-nav -->
+  <div class="stats-subnav">
+    <div class="stats-subnav-inner">
+      <div class="snav-tab active" id="snav-hitting" onclick="switchStatView('hitting')">Hitting</div>
+      <div class="snav-tab" id="snav-pitching" onclick="switchStatView('pitching')">Pitching</div>
+      <div class="snav-right">
+        <div class="stat-type-toggle">
+          <button class="stt-btn active" id="stt-standard" onclick="switchStatType('standard')">Standard</button>
+          <button class="stt-btn" id="stt-advanced" onclick="switchStatType('advanced')">Advanced</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stats-content-area">
+
+    <!-- Team stat tiles -->
+    <div class="team-tiles" id="team-tiles">
+      <div class="team-tile" style="flex:6"><span class="dot-spin"><span></span><span></span><span></span></span></div>
+    </div>
+
+    <!-- Filter bar -->
+    <div class="stat-filter-bar">
+      <span class="sfb-label">2026 Regular Season</span>
+      <span class="sfb-label">· New York Mets</span>
+      <!-- qual filter removed: all players shown -->
+      <span class="last-updated-badge" id="stats-updated-badge">Loading...</span>
+    </div>
+
+    <!-- Hitting view -->
+    <div id="stats-hitting-wrap">
+      <div class="mlb-stat-table-wrap" id="batting-table-wrap">
+        <div class="loading-row"><span class="dot-spin"><span></span><span></span><span></span></span> Fetching live stats from MLB...</div>
+      </div>
+    </div>
+
+    <!-- Pitching view -->
+    <div id="stats-pitching-wrap" style="display:none;">
+      <div class="mlb-stat-table-wrap" id="pitching-table-wrap">
+        <div class="loading-row"><span class="dot-spin"><span></span><span></span><span></span></span> Fetching live stats from MLB...</div>
+      </div>
+    </div>
+
+    <p style="font-size:.7rem;color:var(--text-muted);margin-top:1rem;line-height:1.6;">
+      * WAR (Wins Above Replacement) is not provided by the MLB Stats API.
+      For WAR, visit <a href="https://www.baseball-reference.com/teams/NYM/2026.shtml" target="_blank" style="color:var(--orange);">Baseball Reference</a>
+      or <a href="https://www.fangraphs.com/teams/mets/stats" target="_blank" style="color:var(--orange);">FanGraphs</a>.
+    </p>
+  </div>
+</div>
+
+<!-- ══════════════ SCHEDULE ══════════════ -->
+<div id="page-schedule" class="page">
+  <div class="container">
+    <div class="section-block">
+      <div class="section-header"><h2 class="section-title">2026 <span>Schedule</span></h2></div>
+      <div id="schedule-content"><div class="loading-msg"><span class="dot-spin"><span></span><span></span><span></span></span> Loading...</div></div>
+      <div style="margin-top:3rem;">
+        <h3 style="font-family:'Barlow Condensed',sans-serif;font-size:1.4rem;font-weight:900;text-transform:uppercase;letter-spacing:1px;margin-bottom:.5rem;">NL East <span style="color:var(--orange)">Standings</span></h3>
+        <div class="standings-wrap"><div id="standings-table"><div class="loading-msg"><span class="dot-spin"><span></span><span></span><span></span></span></div></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ ANALYSIS ══════════════ -->
+<div id="page-analysis" class="page">
+  <div class="container">
+    <div class="section-block">
+      <div class="section-header"><h2 class="section-title">Analysis &amp; <span>Articles</span></h2></div>
+      <div class="analysis-box">
+        <div class="analysis-head">
+          <span class="ai-badge">AI Analysis</span>
+          <span class="analysis-head-title">Mets Second-Half Outlook — June 30, 2026</span>
+        </div>
+        <div id="analysis-content"><span class="dot-spin"><span></span><span></span><span></span></span> Generating analysis...</div>
+      </div>
+      <div class="article-long"><div class="accent-bar" style="background:var(--orange)"></div><div class="article-body"><span class="article-tag">📊 Front Office</span><div class="article-title" style="font-family:'Barlow Condensed',sans-serif;font-size:1.3rem;font-weight:700;margin-bottom:.5rem;">The Mendoza Firing: What It Means for the Rest of 2026</div><p class="article-excerpt">After 81 games and a 34-47 record, the Mets pulled the trigger on Carlos Mendoza and handed the reins to Andy Green on an interim basis. The question is whether Green can squeeze meaningful development out of the young core while the veterans nurse injuries.</p><div class="article-meta">June 27, 2026</div></div></div>
+      <div class="article-long"><div class="accent-bar" style="background:var(--light-blue)"></div><div class="article-body"><span class="article-tag">🔄 Trade Analysis</span><div class="article-title" style="font-family:'Barlow Condensed',sans-serif;font-size:1.3rem;font-weight:700;margin-bottom:.5rem;">The Peralta Trade: Six Months Later</div><p class="article-excerpt">When the Mets sent Jett Williams and Brandon Sproat to Milwaukee for Freddy Peralta and Tobias Myers in January, the reaction was split. Six months in, Peralta has been the team's most reliable starter on a rotation that ranks 28th in ERA.</p><div class="article-meta">June 25, 2026</div></div></div>
+      <div class="article-long"><div class="accent-bar" style="background:var(--orange)"></div><div class="article-body"><span class="article-tag">⚾ Prospect Watch</span><div class="article-title" style="font-family:'Barlow Condensed',sans-serif;font-size:1.3rem;font-weight:700;margin-bottom:.5rem;">Carson Benge & AJ Ewing: Two Reasons to Watch the Rest of 2026</div><p class="article-excerpt">In a season full of disappointment, the emergences of Carson Benge and AJ Ewing stand out as genuine bright spots. Both look like long-term fixtures in the Citi Field outfield.</p><div class="article-meta">June 10, 2026</div></div></div>
+      <div class="article-long"><div class="accent-bar" style="background:var(--light-blue)"></div><div class="article-body"><span class="article-tag">🏆 Subway Series</span><div class="article-title" style="font-family:'Barlow Condensed',sans-serif;font-size:1.3rem;font-weight:700;margin-bottom:.5rem;">Tyrone Taylor's Walk-Off Lifts Spirits in the Subway Series</div><p class="article-excerpt">Back-to-back wins over the Yankees at Citi Field gave this battered fan base something to cheer about. Taylor's walk-off three-run homer in the ninth was the loudest Citi Field has been all year.</p><div class="article-meta">June 18, 2026</div></div></div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <strong>Amazin' Mets</strong> — Independent fan hub. Stats pulled live from MLB Stats API — updates after every game.<br>
+  Roster &amp; schedule data from MLB.com. Last refreshed on page load.
+</footer>
+
+<script>
+// ── CONFIG ────────────────────────────────────────────────────────
+const TEAM_ID = 121, SEASON = 2026;
+const API = 'https://statsapi.mlb.com/api/v1';
+const photo = id => `https://img.mlbstatic.com/mlb-photos/image/upload/d_people:generic:headshot:silo:current.png/r_max/w_180,q_auto:best/v1/people/${id}/headshot/silo/current`;
+
+// Current 26-man active roster (from mlb.com/mets/roster, June 30 2026)
+const ROSTER = {
+  Pitchers: [
+    {id:623211,name:'Huascar Brazobán',num:43,pos:'RP'},
+    {id:640455,name:'Sean Manaea',      num:59,pos:'SP'},
+    {id:690997,name:'Nolan McLean',     num:26,pos:'SP'},
+    {id:621345,name:'A.J. Minter',      num:33,pos:'RP'},
+    {id:668964,name:'Tobias Myers',     num:32,pos:'SP'},
+    {id:642547,name:'Freddy Peralta',   num:51,pos:'SP'},
+    {id:672335,name:'Cionel Pérez',     num:52,pos:'RP'},
+    {id:656849,name:'David Peterson',   num:23,pos:'SP'},
+    {id:548384,name:'Brooks Raley',     num:25,pos:'RP'},
+    {id:673540,name:'Kodai Senga',      num:34,pos:'SP'},
+    {id:681810,name:'Austin Warren',    num:44,pos:'RP'},
+    {id:596133,name:'Luke Weaver',      num:30,pos:'RP'},
+    {id:642207,name:'Devin Williams',   num:38,pos:'RP'},
+  ],
+  Catchers: [
+    {id:682626,name:'Francisco Alvarez',num:4, pos:'C'},
+    {id:620443,name:'Luis Torrens',     num:13,pos:'C'},
+  ],
+  Infielders: [
+    {id:683146,name:'Brett Baty',       num:7, pos:'INF'},
+    {id:666182,name:'Bo Bichette',      num:19,pos:'3B'},
+    {id:543760,name:'Marcus Semien',    num:10,pos:'2B'},
+    {id:670097,name:'Zack Short',       num:40,pos:'INF'},
+    {id:668901,name:'Mark Vientos',     num:27,pos:'1B'},
+    {id:676572,name:'Eric Wagaman',     num:39,pos:'INF'},
+    {id:676724,name:'Jared Young',      num:29,pos:'1B'},
+  ],
+  Outfielders: [
+    {id:701807,name:'Carson Benge',     num:3, pos:'OF'},
+    {id:805999,name:'A.J. Ewing',       num:9, pos:'OF'},
+    {id:665742,name:'Juan Soto',        num:22,pos:'LF'},
+  ],
+  'DH': [
+    {id:669004,name:'MJ Melendez',      num:1, pos:'DH'},
+  ]
+};
+
+// ── PAGE NAV ──────────────────────────────────────────────────────
+const loaded = {};
+function showPage(id, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  if (el) el.classList.add('active');
+  window.scrollTo(0, 0);
+  if (!loaded[id]) { loaded[id] = true; initPage(id); }
+  if (id === 'analysis') loadAnalysis();
+}
+function initPage(id) {
+  if (id === 'home')     { loadHeroRecord(); loadHomePlayers(); }
+  if (id === 'roster')   { loadRosterPage(); }
+  if (id === 'stats')    { loadStatsPage(); }
+  if (id === 'schedule') { loadSchedulePage(); loadStandingsTable(); }
+}
+
+// ── HELPERS ───────────────────────────────────────────────────────
+const f3 = v => (!v||isNaN(v)||Number(v)===0) ? '—' : Number(v).toFixed(3).replace(/^0/,'');
+const f2 = v => (!v||isNaN(v)||Number(v)===0) ? '—' : Number(v).toFixed(2);
+const fn = v => (v==null) ? '—' : v;
+const fip = v => (v==null||isNaN(v)) ? '—' : Number(v).toFixed(1);
+const now = () => new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+function ordinal(n){const s=['th','st','nd','rd'],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0]);}
+
+// ── SCORES BAR ────────────────────────────────────────────────────
+// Map common team names → short abbreviations as fallback
+const TEAM_ABBR = {
+  'Yankees':'NYY','Red Sox':'BOS','Rays':'TB','Blue Jays':'TOR','Orioles':'BAL',
+  'White Sox':'CWS','Guardians':'CLE','Tigers':'DET','Royals':'KC','Twins':'MIN',
+  'Astros':'HOU','Angels':'LAA','Athletics':'ATH','Mariners':'SEA','Rangers':'TEX',
+  'Braves':'ATL','Marlins':'MIA','Mets':'NYM','Phillies':'PHI','Nationals':'WSH',
+  'Cubs':'CHC','Reds':'CIN','Brewers':'MIL','Pirates':'PIT','Cardinals':'STL',
+  'Diamondbacks':'ARI','Rockies':'COL','Dodgers':'LAD','Padres':'SD','Giants':'SF'
+};
+function teamAbbr(teamObj) {
+  if (!teamObj) return '???';
+  if (teamObj.abbreviation) return teamObj.abbreviation;
+  const name = teamObj.name || teamObj.teamName || '';
+  // Try last word of team name (e.g. "Philadelphia Phillies" → "Phillies")
+  const last = name.split(' ').pop();
+  return TEAM_ABBR[last] || last.slice(0,3).toUpperCase() || '???';
+}
+
+async function loadScoresBar() {
+  const bar = document.getElementById('scores-bar');
+  try {
+    const d1 = new Date(Date.now()-8*864e5).toISOString().slice(0,10);
+    const d2 = new Date(Date.now()+8*864e5).toISOString().slice(0,10);
+    // hydrate=team ensures team objects include abbreviation
+    const r = await fetch(`${API}/schedule?teamId=${TEAM_ID}&startDate=${d1}&endDate=${d2}&sportId=1&gameType=R&hydrate=team`);
+    const d = await r.json();
+    const games = (d.dates||[]).flatMap(x=>x.games||[]);
+    if (!games.length) { bar.innerHTML='<span class="scores-label">No games found</span>'; return; }
+    bar.innerHTML = '<span class="scores-label">Recent &amp; Upcoming</span>';
+    for (const g of games) {
+      const awayId = g.teams?.away?.team?.id;
+      const homeId = g.teams?.home?.team?.id;
+      const isAway = awayId === TEAM_ID;
+      const myTeam    = isAway ? g.teams.away : g.teams.home;
+      const theirTeam = isAway ? g.teams.home : g.teams.away;
+      const abbr = teamAbbr(theirTeam?.team);
+      const vs = isAway ? `@ ${abbr}` : `vs ${abbr}`;
+      const state = g.status?.abstractGameState || '';
+      let badge = '';
+      if (state === 'Final') {
+        const ms = myTeam?.score ?? 0, ts = theirTeam?.score ?? 0;
+        const win = ms > ts;
+        badge = `<span class="badge ${win?'win':'loss'}">${win?'W':'L'} ${ms}–${ts}</span>`;
+      } else if (state === 'Live') {
+        badge = `<span class="badge live">● LIVE</span>`;
+      } else {
+        const dt = new Date(g.gameDate);
+        const t = dt.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/New_York'});
+        badge = `<span class="badge soon">${t}</span>`;
+      }
+      const chip = document.createElement('div');
+      chip.className = 'score-chip';
+      chip.innerHTML = `<span class="opp">${vs}</span>${badge}`;
+      bar.appendChild(chip);
+    }
+  } catch(e) { bar.innerHTML = '<span class="scores-label">Scores unavailable</span>'; }
+}
+
+// ── HERO RECORD ───────────────────────────────────────────────────
+async function loadHeroRecord() {
+  try {
+    const r = await fetch(`${API}/standings?leagueId=104&season=${SEASON}&standingsTypes=regularSeason`);
+    const d = await r.json();
+    for (const div of (d.records||[])) {
+      if (div.division?.id !== 204) continue;
+      for (const t of div.teamRecords||[]) {
+        if (t.team?.id !== TEAM_ID) continue;
+        document.getElementById('h-w').textContent = t.wins;
+        document.getElementById('h-l').textContent = t.losses;
+        document.getElementById('h-rank').textContent = ordinal(+t.divisionRank);
+        document.getElementById('h-gb').textContent = t.gamesBack==='0'?'—':t.gamesBack;
+      }
+    }
+  } catch(e) {}
+}
+
+// ── HOME PLAYERS ──────────────────────────────────────────────────
+async function loadHomePlayers() {
+  const el = document.getElementById('home-players');
+  const featured = [
+    {id:665742,name:'Juan Soto',     num:22,pos:'LF',  type:'bat'},
+    {id:596019,name:'F. Lindor',     num:12,pos:'SS',  type:'bat'},
+    {id:668901,name:'Mark Vientos',  num:27,pos:'1B',  type:'bat'},
+    {id:666182,name:'Bo Bichette',   num:19,pos:'3B',  type:'bat'},
+    {id:682626,name:'Fr. Alvarez',   num:4, pos:'C',   type:'bat'},
+    {id:642547,name:'F. Peralta',    num:51,pos:'SP',  type:'pit'},
+    {id:701807,name:'C. Benge',      num:3, pos:'OF',  type:'bat'},
+    {id:805999,name:'A.J. Ewing',    num:9, pos:'OF',  type:'bat'},
+    {id:642207,name:'D. Williams',   num:38,pos:'RP',  type:'pit'},
+  ];
+  try {
+    const batIds = featured.filter(p=>p.type==='bat').map(p=>p.id).join(',');
+    const pitIds = featured.filter(p=>p.type==='pit').map(p=>p.id).join(',');
+    const [br,pr] = await Promise.all([
+      fetch(`${API}/people?personIds=${batIds}&hydrate=stats(group=hitting,type=season,season=${SEASON})`),
+      fetch(`${API}/people?personIds=${pitIds}&hydrate=stats(group=pitching,type=season,season=${SEASON})`)
+    ]);
+    const [bd,pd] = await Promise.all([br.json(),pr.json()]);
+    const sm = {};
+    for (const p of (bd.people||[])) { const s=p.stats?.find(st=>st.group?.displayName==='hitting')?.splits?.[0]?.stat||p.stats?.[0]?.splits?.[0]?.stat||{}; sm[p.id]={type:'bat',avg:f3(s.avg),hr:fn(s.homeRuns),rbi:fn(s.rbi)}; }
+    for (const p of (pd.people||[])) { const s=p.stats?.find(st=>st.group?.displayName==='pitching')?.splits?.[0]?.stat||p.stats?.[0]?.splits?.[0]?.stat||{}; sm[p.id]={type:'pit',wl:`${fn(s.wins)}-${fn(s.losses)}`,era:f2(s.era),so:fn(s.strikeOuts)}; }
+    el.innerHTML = featured.map(p => {
+      const s = sm[p.id]||{};
+      const stats = s.type==='pit'
+        ? `<div class="pstat"><div class="v">${s.wl||'—'}</div><div class="k">W-L</div></div><div class="pstat"><div class="v">${s.era||'—'}</div><div class="k">ERA</div></div><div class="pstat"><div class="v">${s.so||'—'}</div><div class="k">K</div></div>`
+        : `<div class="pstat"><div class="v">${s.avg||'—'}</div><div class="k">AVG</div></div><div class="pstat"><div class="v">${s.hr||'—'}</div><div class="k">HR</div></div><div class="pstat"><div class="v">${s.rbi||'—'}</div><div class="k">RBI</div></div>`;
+      return `<div class="player-card"><div class="player-img-wrap"><img src="${photo(p.id)}" alt="${p.name}" loading="lazy"><span class="pos-badge">${p.pos}</span></div><div class="player-info"><div class="player-num">#${p.num}</div><div class="player-name">${p.name}</div><div class="player-stats-row">${stats}</div></div></div>`;
+    }).join('');
+  } catch(e) { el.innerHTML = '<div class="error-msg">Could not load players.</div>'; }
+}
+
+// ── ROSTER PAGE ───────────────────────────────────────────────────
+async function loadRosterPage() {
+  const el = document.getElementById('roster-content');
+  try {
+    const allIds = Object.values(ROSTER).flat().map(p=>p.id);
+    const [br,pr] = await Promise.all([
+      fetch(`${API}/people?personIds=${allIds.join(',')}&hydrate=stats(group=hitting,type=season,season=${SEASON})`),
+      fetch(`${API}/people?personIds=${allIds.join(',')}&hydrate=stats(group=pitching,type=season,season=${SEASON})`)
+    ]);
+    const [bd,pd] = await Promise.all([br.json(),pr.json()]);
+    const bm={}, pm={};
+    for (const p of (bd.people||[])) bm[p.id]=p.stats?.find(s=>s.group?.displayName==='hitting')?.splits?.[0]?.stat||p.stats?.[0]?.splits?.[0]?.stat||{};
+    for (const p of (pd.people||[])) pm[p.id]=p.stats?.find(s=>s.group?.displayName==='pitching')?.splits?.[0]?.stat||p.stats?.[0]?.splits?.[0]?.stat||{};
+    const isPit = key => key === 'Pitchers';
+    el.innerHTML = Object.entries(ROSTER).map(([grp,players]) => {
+      const pit = isPit(grp);
+      const cards = players.map(p => {
+        const s = pit ? (pm[p.id]||{}) : (bm[p.id]||{});
+        const stats = pit
+          ? `<div class="pstat"><div class="v">${fn(s.wins)}-${fn(s.losses)}</div><div class="k">W-L</div></div><div class="pstat"><div class="v">${f2(s.era)}</div><div class="k">ERA</div></div><div class="pstat"><div class="v">${fn(s.strikeOuts)}</div><div class="k">K</div></div>`
+          : `<div class="pstat"><div class="v">${f3(s.avg)}</div><div class="k">AVG</div></div><div class="pstat"><div class="v">${fn(s.homeRuns)}</div><div class="k">HR</div></div><div class="pstat"><div class="v">${fn(s.rbi)}</div><div class="k">RBI</div></div>`;
+        return `<div class="player-card"><div class="player-img-wrap"><img src="${photo(p.id)}" alt="${p.name}" loading="lazy"><span class="pos-badge">${p.pos}</span></div><div class="player-info"><div class="player-num">#${p.num}</div><div class="player-name">${p.name}</div><div class="player-stats-row">${stats}</div></div></div>`;
+      }).join('');
+      return `<div class="pos-group-header">${grp}</div><div class="players-grid">${cards}</div>`;
+    }).join('');
+    document.getElementById('roster-updated').textContent = `Live · ${now()}`;
+  } catch(e) { el.innerHTML = '<div class="error-msg">Could not load roster.</div>'; }
+}
+
+// ── STATS PAGE ────────────────────────────────────────────────────
+let currentView = 'hitting';   // hitting | pitching
+let currentType = 'standard';  // standard | advanced
+let batData = [], pitData = [];
+let batSort = {col:'ab',dir:-1}, pitSort = {col:'ip',dir:-1};
+
+function switchStatView(v) {
+  currentView = v;
+  document.getElementById('snav-hitting').classList.toggle('active', v==='hitting');
+  document.getElementById('snav-pitching').classList.toggle('active', v==='pitching');
+  document.getElementById('stats-hitting-wrap').style.display  = v==='hitting'  ? '' : 'none';
+  document.getElementById('stats-pitching-wrap').style.display = v==='pitching' ? '' : 'none';
+  if (v==='hitting' && batData.length)  renderBatTable();
+  if (v==='pitching' && pitData.length) renderPitTable();
+  loadTeamTiles(v);
+}
+function switchStatType(t) {
+  currentType = t;
+  document.getElementById('stt-standard').classList.toggle('active', t==='standard');
+  document.getElementById('stt-advanced').classList.toggle('active', t==='advanced');
+  if (currentView==='hitting') renderBatTable();
+  else renderPitTable();
+}
+function applyQualFilter() {
+  if (currentView==='hitting') renderBatTable();
+  else renderPitTable();
+}
+
+async function loadStatsPage() {
+  try {
+    // Fetch all player stats individually using known roster IDs.
+    // This is the only reliable way to get every single player — the team
+    // aggregate endpoint only returns limited/sorted results.
+    const pitcherIds = ROSTER.Pitchers.map(p=>p.id);
+    const batterIds  = [
+      ...ROSTER.Catchers, ...ROSTER.Infielders,
+      ...ROSTER.Outfielders, ...ROSTER['DH']
+    ].map(p=>p.id);
+
+    // Also pull Francisco Lindor (596019) who is on IL but we want his season stats
+    const allBatIds = [...new Set([...batterIds, 596019])];
+
+    // Batch into comma-separated personIds calls (MLB API supports up to 25 at once)
+    function chunks(arr, size) {
+      const out = [];
+      for (let i=0; i<arr.length; i+=size) out.push(arr.slice(i,i+size));
+      return out;
+    }
+
+    const [batResults, pitResults] = await Promise.all([
+      Promise.all(chunks(allBatIds, 25).map(ids =>
+        fetch(`${API}/people?personIds=${ids.join(',')}&hydrate=stats(group=hitting,type=season,season=${SEASON},gameType=R)`)
+          .then(r=>r.json())
+      )),
+      Promise.all(chunks(pitcherIds, 25).map(ids =>
+        fetch(`${API}/people?personIds=${ids.join(',')}&hydrate=stats(group=pitching,type=season,season=${SEASON},gameType=R)`)
+          .then(r=>r.json())
+      ))
+    ]);
+
+    // Flatten all people arrays
+    const batPeople = batResults.flatMap(d => d.people||[]);
+    const pitPeople = pitResults.flatMap(d => d.people||[]);
+
+    // Build lookup of roster info by id for position/number
+    const rosterById = {};
+    Object.entries(ROSTER).forEach(([grp, players]) => {
+      players.forEach(p => rosterById[p.id] = {...p, grp});
+    });
+    // Add Lindor manually
+    rosterById[596019] = {id:596019, name:'Francisco Lindor', num:12, pos:'SS'};
+
+    batData = batPeople.map(p => {
+      const s = p.stats?.find(st=>st.group?.displayName==='hitting')?.splits?.[0]?.stat || {};
+      const info = rosterById[p.id] || {};
+      return {
+        id: p.id,
+        name: p.fullName,
+        pos: info.pos || p.primaryPosition?.abbreviation || '—',
+        g:   s.gamesPlayed||0,
+        ab:  s.atBats||0,
+        r:   s.runs||0,
+        h:   s.hits||0,
+        db:  s.doubles||0,
+        tr:  s.triples||0,
+        hr:  s.homeRuns||0,
+        rbi: s.rbi||0,
+        bb:  s.baseOnBalls||0,
+        so:  s.strikeOuts||0,
+        sb:  s.stolenBases||0,
+        cs:  s.caughtStealing||0,
+        pa:  s.plateAppearances||0,
+        hbp: s.hitByPitch||0,
+        sf:  s.sacFlies||0,
+        avg:   parseFloat(s.avg)||0,
+        obp:   parseFloat(s.obp)||0,
+        slg:   parseFloat(s.slg)||0,
+        ops:   parseFloat(s.ops)||0,
+        babip: parseFloat(s.babip)||0,
+      };
+    }).sort((a,b) => b.ab - a.ab);
+
+    pitData = pitPeople.map(p => {
+      const s = p.stats?.find(st=>st.group?.displayName==='pitching')?.splits?.[0]?.stat || {};
+      const info = rosterById[p.id] || {};
+      const gs = s.gamesStarted||0, gp = s.gamesPitched||0;
+      return {
+        id: p.id,
+        name: p.fullName,
+        pos: info.pos || (gs >= gp*0.5 ? 'SP' : 'RP'),
+        g:   gp,
+        gs:  gs,
+        w:   s.wins||0,
+        l:   s.losses||0,
+        sv:  s.saves||0,
+        hld: s.holds||0,
+        bs:  s.blownSaves||0,
+        ip:  parseFloat(s.inningsPitched)||0,
+        h:   s.hits||0,
+        er:  s.earnedRuns||0,
+        hr:  s.homeRuns||0,
+        bb:  s.baseOnBalls||0,
+        so:  s.strikeOuts||0,
+        era:   parseFloat(s.era)||0,
+        whip:  parseFloat(s.whip)||0,
+        avg:   parseFloat(s.avg)||0,
+        kper9: parseFloat(s.strikeoutsPer9Inn)||0,
+        bbper9:parseFloat(s.walksPer9Inn)||0,
+        kbb:   parseFloat(s.strikeoutWalkRatio)||0,
+        hper9: parseFloat(s.hitsPer9Inn)||0,
+      };
+    }).sort((a,b) => b.ip - a.ip);
+
+    document.getElementById('stats-updated-badge').textContent = `Live · ${now()}`;
+    loadTeamTiles('hitting');
+    renderBatTable();
+    renderPitTable();
+  } catch(e) {
+    console.error('Stats load error:', e);
+    document.getElementById('batting-table-wrap').innerHTML = '<div class="error-msg">Could not load stats — check your connection and try again.</div>';
+    document.getElementById('pitching-table-wrap').innerHTML = '<div class="error-msg">Could not load stats — check your connection and try again.</div>';
+  }
+}
+
+async function loadTeamTiles(view) {
+  try {
+    const group = view === 'hitting' ? 'hitting' : 'pitching';
+    // Use team-level stats endpoint
+    const r = await fetch(`${API}/teams/${TEAM_ID}/stats?stats=season&group=${group}&season=${SEASON}&sportIds=1`);
+    const d = await r.json();
+    const s = d.stats?.[0]?.splits?.[0]?.stat || {};
+    const tiles = view === 'hitting' ? [
+      {v:f3(s.avg),      k:'Team AVG'},
+      {v:fn(s.runs),     k:'Runs'},
+      {v:fn(s.homeRuns), k:'HR'},
+      {v:f3(s.obp),      k:'OBP'},
+      {v:f3(s.slg),      k:'SLG'},
+      {v:f3(s.ops),      k:'OPS'},
+    ] : [
+      {v:f2(s.era),           k:'Team ERA'},
+      {v:fn(s.wins),          k:'Wins'},
+      {v:fn(s.strikeOuts),    k:'Strikeouts'},
+      {v:f2(s.whip),          k:'WHIP'},
+      {v:fn(s.saves),         k:'Saves'},
+      {v:fn(s.inningsPitched),k:'IP'},
+    ];
+    document.getElementById('team-tiles').innerHTML = tiles.map(t=>`<div class="team-tile"><div class="tv">${t.v}</div><div class="tk">${t.k}</div></div>`).join('');
+  } catch(e){}
+}
+
+// Batting table columns
+function getBatCols() {
+  const std = [
+    {k:'name', h:'Player',  fn: p => namecell(p),   left:true, nosort:false},
+    {k:'g',    h:'G'},
+    {k:'ab',   h:'AB'},
+    {k:'r',    h:'R'},
+    {k:'h',    h:'H'},
+    {k:'db',   h:'2B'},
+    {k:'tr',   h:'3B'},
+    {k:'hr',   h:'HR'},
+    {k:'rbi',  h:'RBI'},
+    {k:'sb',   h:'SB'},
+    {k:'bb',   h:'BB'},
+    {k:'so',   h:'SO'},
+    {k:'avg',  h:'AVG',  fn: p => f3(p.avg)},
+    {k:'obp',  h:'OBP',  fn: p => f3(p.obp)},
+    {k:'slg',  h:'SLG',  fn: p => f3(p.slg)},
+    {k:'ops',  h:'OPS',  fn: p => `<span class="${p.ops>=.800?'stat-highlight':''}">${f3(p.ops)}</span>`},
+  ];
+  const adv = [
+    {k:'name', h:'Player',  fn: p => namecell(p), left:true},
+    {k:'pa',   h:'PA'},
+    {k:'hr',   h:'HR'},
+    {k:'bb',   h:'BB'},
+    {k:'so',   h:'SO'},
+    {k:'sb',   h:'SB'},
+    {k:'cs',   h:'CS'},
+    {k:'hbp',  h:'HBP'},
+    {k:'sf',   h:'SF'},
+    {k:'avg',  h:'AVG',   fn: p => f3(p.avg)},
+    {k:'obp',  h:'OBP',   fn: p => f3(p.obp)},
+    {k:'slg',  h:'SLG',   fn: p => f3(p.slg)},
+    {k:'ops',  h:'OPS',   fn: p => `<span class="${p.ops>=.800?'stat-highlight':''}">${f3(p.ops)}</span>`},
+    {k:'babip',h:'BABIP', fn: p => f3(p.babip)},
+    {k:'war',  h:'WAR*',  fn: p => `<span style="color:var(--text-muted);font-size:.68rem">BBRef</span>`},
+  ];
+  return currentType === 'standard' ? std : adv;
+}
+
+function getPitCols() {
+  const std = [
+    {k:'name', h:'Player', fn: p => namecell(p), left:true},
+    {k:'w',    h:'W'},
+    {k:'l',    h:'L'},
+    {k:'g',    h:'G'},
+    {k:'gs',   h:'GS'},
+    {k:'sv',   h:'SV'},
+    {k:'hld',  h:'HLD'},
+    {k:'ip',   h:'IP',  fn: p => fip(p.ip)},
+    {k:'h',    h:'H'},
+    {k:'er',   h:'ER'},
+    {k:'hr',   h:'HR'},
+    {k:'bb',   h:'BB'},
+    {k:'so',   h:'SO'},
+    {k:'era',  h:'ERA', fn: p => `<span class="${p.era<3.5?'stat-highlight':''}">${f2(p.era)}</span>`},
+    {k:'whip', h:'WHIP',fn: p => f2(p.whip)},
+  ];
+  const adv = [
+    {k:'name',  h:'Player', fn: p => namecell(p), left:true},
+    {k:'g',     h:'G'},
+    {k:'gs',    h:'GS'},
+    {k:'ip',    h:'IP',    fn: p => fip(p.ip)},
+    {k:'era',   h:'ERA',   fn: p => `<span class="${p.era<3.5?'stat-highlight':''}">${f2(p.era)}</span>`},
+    {k:'whip',  h:'WHIP',  fn: p => f2(p.whip)},
+    {k:'kper9', h:'K/9',   fn: p => f2(p.kper9)},
+    {k:'bbper9',h:'BB/9',  fn: p => f2(p.bbper9)},
+    {k:'kbb',   h:'K/BB',  fn: p => f2(p.kbb)},
+    {k:'hper9', h:'H/9',   fn: p => f2(p.hper9)},
+    {k:'avg',   h:'BAA',   fn: p => f3(p.avg)},
+    {k:'war',   h:'WAR*',  fn: p => `<span style="color:var(--text-muted);font-size:.68rem">BBRef</span>`},
+  ];
+  return currentType === 'standard' ? std : adv;
+}
+
+function namecell(p) {
+  return `<div class="player-name-cell"><div class="pnc-avatar"><img src="${photo(p.id)}" loading="lazy" onerror="this.style.display='none'"></div><div class="pnc-info"><div class="pnc-name">${p.name}</div><div class="pnc-pos">${p.pos}</div></div></div>`;
+}
+
+function buildTable(data, cols, sortState, sortFn) {
+  let rows = [...data]; // show all players
+  rows = [...rows].sort((a,b) => {
+    let av = a[sortState.col]??0, bv = b[sortState.col]??0;
+    if (sortState.col==='name') { av=a.name; bv=b.name; }
+    if (av < bv) return sortState.dir; if (av > bv) return -sortState.dir; return 0;
+  });
+
+  const thead = cols.map(c => {
+    const sorted = sortState.col === c.k;
+    const arrow = sorted ? (sortState.dir < 0 ? ' ↓' : ' ↑') : '';
+    return `<th class="${sorted?'sorted':''}" onclick="${sortFn}('${c.k}')" ${c.left?'style="text-align:left"':''}>${c.h}${arrow?`<span class="sort-arrow">${arrow}</span>`:''}`;
+  }).join('');
+
+  const tbody = rows.map(p =>
+    '<tr>' + cols.map(c => {
+      const v = c.fn ? c.fn(p) : (p[c.k]??'—');
+      return `<td${c.left?' style="text-align:left"':''}>${v}</td>`;
+    }).join('') + '</tr>'
+  ).join('');
+
+  return `<table class="mlb-stat-table"><thead><tr>${thead}</tr></thead><tbody>${tbody||'<tr><td colspan="99" class="no-data">No data</td></tr>'}</tbody></table>`;
+}
+
+function renderBatTable() {
+  document.getElementById('batting-table-wrap').innerHTML = batData.length
+    ? buildTable(batData, getBatCols(), batSort, 'sortBat')
+    : '<div class="loading-row"><span class="dot-spin"><span></span><span></span><span></span></span> Loading...</div>';
+}
+function renderPitTable() {
+  document.getElementById('pitching-table-wrap').innerHTML = pitData.length
+    ? buildTable(pitData, getPitCols(), pitSort, 'sortPit')
+    : '<div class="loading-row"><span class="dot-spin"><span></span><span></span><span></span></span> Loading...</div>';
+}
+function sortBat(col) {
+  if (batSort.col===col) batSort.dir*=-1; else { batSort.col=col; batSort.dir=-1; }
+  renderBatTable();
+}
+function sortPit(col) {
+  if (pitSort.col===col) pitSort.dir*=-1; else { pitSort.col=col; pitSort.dir=-1; }
+  renderPitTable();
+}
+
+// ── SCHEDULE ──────────────────────────────────────────────────────
+async function loadSchedulePage() {
+  const el = document.getElementById('schedule-content');
+  try {
+    const d1 = new Date(Date.now()-21*864e5).toISOString().slice(0,10);
+    const d2 = new Date(Date.now()+21*864e5).toISOString().slice(0,10);
+    const r = await fetch(`${API}/schedule?teamId=${TEAM_ID}&startDate=${d1}&endDate=${d2}&sportId=1&gameType=R&hydrate=team`);
+    const d = await r.json();
+    const games = (d.dates||[]).flatMap(x=>x.games||[]);
+    const recent=[], upcoming=[];
+    const todayStr = new Date().toDateString();
+    for (const g of games) {
+      if (g.status?.abstractGameState==='Final') recent.push(g);
+      else upcoming.push(g);
+    }
+    const renderG = g => {
+      const awayId = g.teams?.away?.team?.id;
+      const isAway = awayId === TEAM_ID;
+      const myT    = isAway ? g.teams.away : g.teams.home;
+      const theirT = isAway ? g.teams.home : g.teams.away;
+      const opp    = teamAbbr(theirT?.team);
+      const vs     = isAway ? `NYM @ ${opp}` : `NYM vs ${opp}`;
+      const dt = new Date(g.gameDate);
+      const dateStr = dt.toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'America/New_York'});
+      const isTonight = dt.toDateString()===todayStr;
+      const state = g.status?.abstractGameState||'';
+      if (state==='Final') {
+        const ms=myT?.score??0, ts=theirT?.score??0, win=ms>ts;
+        return `<div class="game-row"><div class="game-date-col">${dateStr}</div><div class="game-matchup">${vs} <span class="game-note">${isAway?'Away':'Home'}</span></div><div class="game-score-col ${win?'win':'loss'}">${ms}–${ts}</div><div class="game-result-pill ${win?'win':'loss'}">${win?'W':'L'}</div></div>`;
+      } else {
+        const t = dt.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/New_York'});
+        const isLive = state==='Live';
+        return `<div class="game-row${isTonight?' tonight':''}"><div class="game-date-col">${isTonight?'TONIGHT':dateStr}</div><div class="game-matchup">${vs}</div><div class="game-score-col time">${isLive?'🔴 LIVE':t+' EDT'}</div><div class="game-result-pill tbd">TBD</div></div>`;
+      }
+    };
+    el.innerHTML = `
+      <p style="font-family:'Barlow Condensed',sans-serif;font-size:.8rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--orange);margin-bottom:.75rem;">Recent Results</p>
+      <div class="schedule-list" style="margin-bottom:2rem">${recent.slice(-7).map(renderG).join('')||'<div class="no-data">No recent games</div>'}</div>
+      <p style="font-family:'Barlow Condensed',sans-serif;font-size:.8rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--orange);margin-bottom:.75rem;">Upcoming</p>
+      <div class="schedule-list">${upcoming.slice(0,10).map(renderG).join('')||'<div class="no-data">No upcoming games found</div>'}</div>`;
+  } catch(e) { el.innerHTML='<div class="error-msg">Could not load schedule.</div>'; }
+}
+
+async function loadStandingsTable() {
+  try {
+    const r = await fetch(`${API}/standings?leagueId=104&season=${SEASON}&standingsTypes=regularSeason`);
+    const d = await r.json();
+    let div204;
+    for (const div of (d.records||[])) if (div.division?.id===204) { div204=div; break; }
+    if (!div204) throw new Error();
+    const rows = (div204.teamRecords||[]).map(t => {
+      const isMets = t.team?.id===TEAM_ID;
+      const w=t.wins,l=t.losses,pct=w&&l?(w/(w+l)).toFixed(3).replace(/^0/,''):'.000';
+      const home=t.records?.splitRecords?.find(s=>s.type==='home');
+      const away=t.records?.splitRecords?.find(s=>s.type==='away');
+      return `<tr class="${isMets?'mets-row':''}"><td>${isMets?'⚾ ':''}${t.team?.name||'—'}</td><td>${w}</td><td>${l}</td><td>${pct}</td><td>${t.gamesBack==='0'?'—':t.gamesBack}</td><td>${t.streak?.streakCode||'—'}</td><td>${home?`${home.wins}-${home.losses}`:'—'}</td><td>${away?`${away.wins}-${away.losses}`:'—'}</td></tr>`;
+    }).join('');
+    document.getElementById('standings-table').innerHTML=`<table class="standings-tbl"><thead><tr><th>Team</th><th>W</th><th>L</th><th>PCT</th><th>GB</th><th>STK</th><th>HOME</th><th>AWAY</th></tr></thead><tbody>${rows}</tbody></table>`;
+  } catch(e) { document.getElementById('standings-table').innerHTML='<div class="error-msg">Could not load standings.</div>'; }
+}
+
+// ── AI ANALYSIS ───────────────────────────────────────────────────
+let analysisLoaded = false;
+async function loadAnalysis() {
+  if (analysisLoaded) return;
+  analysisLoaded = true;
+  const el = document.getElementById('analysis-content');
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ model:'claude-sonnet-4-6', max_tokens:900,
+        messages:[{role:'user',content:`You are a sharp New York Mets analyst writing for diehard fans. June 30 2026. Mets 35-50, 5th NL East, 14.5 GB. Manager Mendoza just fired, Andy Green interim. Juan Soto hitting .304/.418 recently. Lindor returning from IL. Mark Vientos, Bo Bichette, Francisco Alvarez, Carson Benge, AJ Ewing key players. Luis Robert Jr out (herniated disk). Freddy Peralta team ace. Devin Williams closer. Trade deadline approaching. Won Subway Series vs Yankees. Tonight at Toronto.
+
+Write 3 punchy paragraphs of second-half outlook. Realistic but find angles of hope. Specific players and trade deadline. Write like a Mets podcast — passionate, direct. No bullets. Under 280 words.`}]})
+    });
+    const data = await resp.json();
+    const text = (data.content||[]).map(b=>b.text||'').join('');
+    el.innerHTML = text.trim().split(/\n\n+/).filter(Boolean).map(p=>`<p>${p}</p>`).join('');
+  } catch(e) { el.innerHTML='<p style="color:var(--text-muted)">Analysis unavailable.</p>'; }
+}
+
+// ── INIT ──────────────────────────────────────────────────────────
+loadScoresBar();
+initPage('home');
+loaded['home'] = true;
+</script>
+</body>
+</html>
